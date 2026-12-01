@@ -1,0 +1,9 @@
+@layer app {
+  @media (forced-colors: none) {
+    #green-hover-demo[data-preview-hover] .fr-list-row--green-hover:first-of-type {
+      background: var(--fr-list-row-hover-background);
+      border-color: var(--fr-list-row-hover-border);
+      box-shadow: var(--fr-list-row-hover-shadow);
+    }
+  }
+}

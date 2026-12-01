@@ -1,0 +1,99 @@
+.fr-list-row--selectable {
+  width: 100%;
+  text-align: start;
+  color: inherit;
+}
+
+.fr-list-row--selectable:is(.fr-list-row--aero, .fr-list-row--green-hover) {
+  --fr-list-row-hover-background: var(--fr-water-gloss), linear-gradient(125deg, rgb(246 255 222 / 88%), rgb(125 221 82 / 60%) 68%, rgb(206 252 153 / 72%));
+  --fr-list-row-hover-border: #66ab44;
+  --fr-list-row-hover-shadow: inset 0 1px 0 white, 0 0 0 1px rgb(232 255 194 / 80%), 0 5px 16px rgb(72 165 44 / 59%);
+}
+
+.fr-list-row--selectable:not(:disabled) { cursor: pointer; }
+.fr-list-row--selectable[aria-pressed="true"] { border-color: var(--fr-focus); }
+
+.fr-password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--fr-space-2);
+}
+
+.fr-password-field [data-fr-password-toggle] { min-inline-size: 6.5rem; }
+.fr-password-field:not([data-fr-password-visible]) [data-fr-password-when-visible] { visibility: hidden; }
+
+.fr-verdict__files {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fr-verdict__files > li { display: flex; align-items: flex-start; gap: 7px; }
+.fr-verdict__files img { flex: 0 0 auto; }
+.fr-verdict__files bdi { min-width: 0; overflow-wrap: anywhere; }
+.fr-verdict__files[hidden] { display: none; }
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  .fr-list-row--selectable {
+    background: var(--fr-water-gloss), linear-gradient(125deg, rgb(230 252 255 / 84%), rgb(93 199 249 / 58%));
+    border-color: rgb(228 253 255 / 83%) rgb(99 187 228 / 80%) rgb(62 153 212 / 88%);
+  }
+
+  .fr-list-row--selectable[aria-pressed="true"] {
+    background: var(--fr-water-gloss), linear-gradient(125deg, #d0f7ff, #65c6f7);
+    border-color: #228bc2;
+    box-shadow: var(--fr-water-rim), inset 3px 0 #168ec8;
+  }
+
+  @media (hover: hover) {
+    .fr-list-row--selectable:not(:disabled):hover {
+      border-color: #2588ba;
+      box-shadow: var(--fr-water-rim), 0 3px 10px rgb(16 111 165 / 28%);
+    }
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fr-list-row--selectable { transition: box-shadow 160ms ease, transform 160ms ease; }
+  .fr-list-row--selectable:not(:disabled):hover { transform: translateY(-2px); }
+}
+
+@media (forced-colors: active) {
+  .fr-list-row--selectable[aria-pressed="true"] {
+    border-color: Highlight;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  .fr-list-row--selectable.fr-list-row--aero {
+    background: linear-gradient(170deg, rgb(255 255 255 / 68%) 0%, rgb(230 255 255 / 36%) 47%, rgb(172 231 233 / 24%) 48%, rgb(237 255 248 / 43%) 100%);
+    border-color: rgb(244 255 255 / 92%) rgb(178 227 231 / 82%) rgb(99 175 190 / 75%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), 0 2px 6px rgb(7 80 114 / 16%);
+  }
+
+  .fr-list-row--selectable.fr-list-row--aero[aria-pressed="true"] {
+    background: linear-gradient(165deg, rgb(250 255 229 / 80%) 0%, rgb(198 246 141 / 51%) 48%, rgb(111 204 87 / 40%) 49%, rgb(213 253 177 / 59%) 100%);
+    border-color: var(--fr-success-border);
+    box-shadow: inset 0 1px 0 white, inset 3px 0 #4d9d36, 0 2px 8px rgb(59 125 29 / 24%);
+  }
+
+  @media (hover: hover) {
+    .fr-list-row--selectable:is(.fr-list-row--aero, .fr-list-row--green-hover):not(:disabled):hover {
+      background: var(--fr-list-row-hover-background);
+      border-color: var(--fr-list-row-hover-border);
+      box-shadow: var(--fr-list-row-hover-shadow);
+    }
+
+    .fr-list-row--selectable.fr-list-row--aero[aria-pressed="true"]:not(:disabled):hover {
+      box-shadow: inset 0 1px 0 white, inset 3px 0 #4d9d36, 0 0 0 1px rgb(232 255 194 / 80%), 0 5px 16px rgb(72 165 44 / 59%);
+    }
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fr-list-row--selectable:is(.fr-list-row--aero, .fr-list-row--green-hover):not(:disabled):hover { transform: translateY(-3px); }
+}

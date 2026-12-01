@@ -1,0 +1,71 @@
+# Internal project notes and local tooling
+/Documentation.md
+/.agents/
+/.codex/
+/.aws/
+/.ssh/
+/.git-credentials
+/.npmrc
+/.pypirc
+
+# Dependencies, builds, and test output
+node_modules/
+/dist/
+/dist-ssr/
+/dist-showcase/
+/coverage/
+/.vite/
+*.tsbuildinfo
+*.sarif
+*.sarif.json
+
+# Local configuration and signing material
+.env
+.env.*
+.envrc
+!.env.example
+!.env.sample
+!.env.template
+*.local
+*.pfx
+*.p12
+*.key
+*.keystore
+*.jks
+*.key.pem
+*.private.pem
+
+# LocalSend identity and trust records copied from the application profile
+**/localsend/identity.json
+**/localsend/trusted-peers/
+
+# Logs and temporary files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.swp
+*.swo
+*~
+
+# Editor and OS files
+/.vscode/
+/.idea/
+/.vs/
+*.code-workspace
+*.suo
+*.user
+*.ntvs*
+*.njsproj
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Unused Tauri starter artwork
+/src/assets/tauri.svg
+/src/assets/typescript.svg
+/src/assets/vite.svg

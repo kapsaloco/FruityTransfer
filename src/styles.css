@@ -1,0 +1,147 @@
+@layer app {
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    .transfer-scenery::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: url("./assets/frutiger-aero-wallpaper.png") center / cover no-repeat;
+    }
+  }
+
+  .transfer-scenery {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .transfer-scroll { overscroll-behavior: contain; }
+  .transfer-scroll:focus-visible { outline-offset: -2px; }
+
+  .transfer-window {
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+    margin-inline: auto;
+    padding: clamp(10px, 3vw, 20px);
+  }
+
+  .transfer-stack, .transfer-list {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .transfer-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .transfer-list > li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .transfer-list > li > button { flex-shrink: 0; }
+
+  #peer-list [data-peer-name] { font-size: 15px; }
+
+  #options-open { min-inline-size: 110px; }
+  #options-open svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+
+  #selected-device { justify-self: center; border-radius: 999px; padding: 4px 14px; }
+  #send-files {
+    justify-self: center;
+    width: min(100%, 440px);
+    min-width: 0;
+    min-height: 64px;
+    font-size: 19px;
+  }
+
+  .transfer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .transfer-scenery [hidden] { display: none; }
+  #manual-dialog, #send-dialog { scrollbar-gutter: auto; }
+  .transfer-connection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px 12px;
+    min-height: 23px;
+    margin: 0 8px 14px;
+  }
+
+  .transfer-connection .fr-footer__status { overflow-wrap: anywhere; min-width: 0; }
+  .transfer-connection .fr-statusbar__light { flex: 0 0 9px; }
+
+  .transfer-options { gap: 16px; padding-block-start: 14px; }
+  .transfer-options .fr-panel { gap: 8px; }
+
+  .transfer-option-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .transfer-options svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .transfer-offer-heading { min-width: 0; overflow-wrap: anywhere; }
+
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    .transfer-connection .fr-footer__status {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgb(223 248 255 / 68%);
+    }
+
+    .transfer-connection:not([data-online="true"]) .fr-statusbar__light {
+      filter: grayscale(1);
+      opacity: .7;
+    }
+
+    .transfer-connection[data-online="true"] .fr-statusbar__light {
+      box-shadow: 0 0 6px 2px rgb(103 231 78 / 75%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (prefers-contrast: no-preference) {
+    .transfer-connection[data-online="true"] .fr-statusbar__light {
+      animation: fr-presence-breathe 2800ms ease-in-out infinite;
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+    .transfer-panel {
+      background: var(--fr-water-gloss), linear-gradient(140deg, rgb(111 202 250 / 46%), rgb(26 140 221 / 32%) 63%, rgb(120 212 255 / 40%));
+      border-color: rgb(224 251 255 / 82%) rgb(126 213 251 / 68%) rgb(44 151 218 / 70%);
+      backdrop-filter: blur(5px) saturate(140%);
+    }
+
+    .transfer-panel .fr-panel-header {
+      background: var(--fr-water-gloss), linear-gradient(120deg, rgb(174 231 255 / 68%), rgb(79 188 249 / 49%));
+    }
+  }
+
+  .transfer-help-steps { padding-inline-start: 1.25rem; margin: 0; }
+  .transfer-help-steps li + li { margin-block-start: var(--fr-space-1); }
+  .transfer-license { white-space: pre-wrap; margin: 0; }
+  .transfer-license-list { display: grid; gap: var(--fr-space-3); }
+
+  @media (max-width: 440px) {
+    .transfer-actions { width: 100%; }
+    .transfer-actions > button { flex: 1 1 auto; }
+  }
+}

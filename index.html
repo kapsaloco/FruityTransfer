@@ -1,0 +1,331 @@
+﻿<!doctype html>
+<html lang="en" data-material="solid">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FruityTransfer</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/src-tauri/icons/32x32.png" />
+    <link rel="stylesheet" href="/src/styles/fruity/v1.1.3/index.css" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="fr-window transfer-scenery">
+    <header class="fr-titlebar fr-titlebar--glass" id="titlebar" data-tauri-drag-region>
+      <div class="fr-titlebar__drag" data-tauri-drag-region>
+        <img src="/src-tauri/icons/32x32.png" alt="" width="20" height="20" draggable="false" data-tauri-drag-region />
+        <h1 class="fr-titlebar__title" data-tauri-drag-region>Fruity Transfer</h1>
+      </div>
+      <div class="fr-titlebar__controls" id="window-controls" hidden>
+        <button class="fr-caption" id="window-minimize" type="button" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" /></svg>
+        </button>
+        <button class="fr-caption" id="window-maximize" type="button" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path id="window-maximize-glyph" d="M2 2h8v8H2z" /></svg>
+        </button>
+        <button class="fr-caption fr-caption--close" id="window-close" type="button" aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8m0-8-8 8" /></svg>
+        </button>
+      </div>
+    </header>
+    <div class="transfer-scroll fr-glass-scrollbar" tabindex="0" role="region" aria-label="File transfers and options">
+    <main class="transfer-window">
+      <div class="fr-tabs" data-fr-tabs>
+        <div class="transfer-connection" id="network-indicator">
+          <p class="fr-footer__status" role="status">
+            <span class="fr-statusbar__light" aria-hidden="true"></span>
+            <span id="network-status">Starting Fruity Transfer…</span>
+          </p>
+        </div>
+        <div class="fr-tabs__list fr-tabs__list--glass-pill" role="tablist" aria-label="File transfers">
+          <button class="fr-tab" type="button" role="tab" id="send-tab" aria-controls="send-panel" aria-selected="true">Send</button>
+          <button class="fr-tab" type="button" role="tab" id="receive-tab" aria-controls="receive-panel" aria-selected="false" tabindex="-1">Receive</button>
+        </div>
+        <section class="fr-tabs__panel transfer-stack" id="send-panel" role="tabpanel" aria-labelledby="send-tab" tabindex="0">
+          <section class="fr-panel fr-panel--glass transfer-panel" aria-labelledby="files-heading">
+            <header class="fr-panel-header">
+              <h2 class="fr-subheading" id="files-heading">Files to send</h2>
+              <button class="fr-button fr-button--compact fr-button--primary" id="pick-files" type="button" disabled>Attach files…</button>
+            </header>
+            <p class="fr-help" id="attachment-summary" role="status">Attach files, then choose a nearby device.</p>
+            <ul class="transfer-list" id="attached-files" aria-label="Attached files" hidden></ul>
+            <p class="fr-field-error" id="attachment-error" role="alert" hidden></p>
+          </section>
+          <section class="fr-panel fr-panel--glass transfer-panel" aria-labelledby="peers-heading">
+            <header class="fr-panel-header">
+              <h2 class="fr-subheading" id="peers-heading">Nearby devices</h2>
+              <div class="transfer-actions">
+                <button class="fr-button fr-button--compact fr-button--glass" id="refresh-peers" type="button" disabled>Refresh</button>
+                <button class="fr-button fr-button--compact fr-button--glass" id="manual-open" data-fr-open-dialog="manual-dialog" type="button" disabled>Connect by IP</button>
+              </div>
+            </header>
+            <p class="fr-empty fr-empty--inline" id="peer-empty">Looking for LocalSend devices…</p>
+            <ul class="transfer-list" id="peer-list" aria-label="Discovered devices" hidden></ul>
+          </section>
+          <section class="fr-panel fr-panel--glass transfer-panel" aria-labelledby="send-heading">
+            <h2 class="fr-subheading" id="send-heading">Outgoing transfer</h2>
+            <div class="fr-task fr-task--primary" id="send-selection" hidden>
+              <p class="fr-status fr-status--success" id="selected-device"></p>
+              <button class="fr-button fr-button--primary fr-button--hero" id="send-files" type="button">Send files</button>
+            </div>
+          </section>
+            <div class="fr-panel fr-panel--glass" id="send-task" hidden>
+              <div class="fr-task__line">
+                <div>
+                  <p class="fr-task__title" id="send-phase" role="status"></p>
+                  <p class="fr-help" id="send-bytes"></p>
+                </div>
+                <button class="fr-button fr-button--danger-hover" id="send-cancel" type="button" disabled>Cancel</button>
+              </div>
+              <progress class="fr-progress" id="send-progress" max="100" aria-label="Current outgoing file progress"></progress>
+            </div>
+          <div class="fr-verdict" id="send-result" role="status" hidden>
+            <div class="fr-verdict__content">
+              <p class="fr-verdict__message" id="send-result-message"></p>
+              <p class="fr-verdict__detail" id="send-result-detail"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="fr-tabs__panel transfer-stack" id="receive-panel" role="tabpanel" aria-labelledby="receive-tab" tabindex="0" hidden>
+          <section class="fr-panel fr-panel--glass transfer-panel" aria-labelledby="receive-heading">
+            <header class="fr-panel-header">
+              <h2 class="fr-subheading" id="receive-heading">Incoming transfer</h2>
+            </header>
+            <p class="fr-status" id="receive-status" role="status">Starting discovery…</p>
+            <div class="fr-task" id="receive-task" hidden>
+              <div class="fr-task__line">
+                <p class="fr-task__title" id="receive-count" role="status"></p>
+                <button class="fr-button fr-button--danger-hover" type="button" id="receive-cancel">Cancel</button>
+              </div>
+              <p class="fr-help" id="receive-bytes"></p>
+              <progress class="fr-progress" id="receive-progress" max="100" aria-label="Current incoming file progress"></progress>
+            </div>
+            <div class="fr-verdict" id="receive-result" role="status" hidden>
+              <div class="fr-verdict__content">
+                <p class="fr-verdict__message" id="receive-result-message"></p>
+                <p class="fr-verdict__detail" id="receive-result-detail"></p>
+                <ul class="fr-verdict__files" id="receive-files" aria-label="Incoming file results" hidden></ul>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+
+      <footer class="fr-footer">
+        <p class="fr-footer__status"><span class="fr-statusbar__light" aria-hidden="true"></span>FruityUI <span id="ui-version"></span></p>
+        <div class="fr-footer__actions">
+          <button class="fr-button fr-button--glass fr-button--primary" type="button" id="options-open" data-fr-open-dialog="settings-dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M10 3h4l.6 2.6 2 .8 2.3-1.4 2.8 2.8-1.4 2.3.8 2 2.6.6v4l-2.6.6-.8 2 1.4 2.3-2.8 2.8-2.3-1.4-2 .8-.6 2.6h-4l-.6-2.6-2-.8-2.3 1.4-2.8-2.8 1.4-2.3-.8-2-2.6-.6v-4l2.6-.6.8-2-1.4-2.3 2.8-2.8 2.3 1.4 2-.8Z" transform="translate(2 0) scale(.8)" />
+              <circle cx="11.6" cy="11.8" r="2.8" />
+            </svg>
+            Options
+          </button>
+          <button class="fr-help-button" type="button" data-fr-open-dialog="about-dialog"><span aria-hidden="true">?</span> Help &amp; About</button>
+        </div>
+      </footer>
+
+      <dialog class="fr-dialog fr-dialog--help fr-glass-scrollbar" id="about-dialog" aria-labelledby="about-title">
+        <header class="fr-dialog__header fr-about-header">
+          <img src="/src-tauri/icons/128x128.png" alt="" width="60" height="60" />
+          <div>
+            <h2 class="fr-subheading" id="about-title">Fruity Transfer</h2>
+            <p class="fr-help">Share files with nearby devices.</p>
+          </div>
+        </header>
+        <div class="fr-dialog__body">
+          <p>Send and receive files over your local network with Fruity Transfer or LocalSend.</p>
+          <h3 class="fr-subheading">How to use</h3>
+          <ol class="transfer-help-steps">
+            <li>Connect both devices to the same network and open Fruity Transfer or LocalSend. Fruity Transfer goes online automatically.</li>
+            <li>Under Send, attach files, select a nearby device, and choose Send files. Compare the recipient’s fingerprint the first time you send to that device.</li>
+            <li>To receive, review the offer and accept the files you want. Saved files appear in Downloads.</li>
+          </ol>
+          <p class="fr-help">If a device doesn’t appear, select Refresh or Connect by IP. Find your listening port and certificate fingerprint in Options.</p>
+          <dl class="fr-shortcuts" aria-label="Keyboard shortcuts">
+            <div><dt>Switch between Send and Receive</dt><dd><kbd class="fr-key">Arrow keys</kbd></dd></div>
+            <div><dt>Go to the first or last tab</dt><dd><kbd class="fr-key">Home</kbd> <kbd class="fr-key">End</kbd></dd></div>
+            <div><dt>Close Help &amp; About</dt><dd><kbd class="fr-key">Esc</kbd></dd></div>
+          </dl>
+          <p class="fr-help">Created by George Kapsalakos.<br>Fruity Transfer <span id="about-app-version"></span> · MIT License · Part of the Fruity Suite<br>FruityUI <span id="about-ui-version"></span> · MIT License</p>
+          <details class="fr-disclosure">
+            <summary>Licenses and notices</summary>
+            <div class="fr-disclosure__body">
+              <div class="transfer-license-list">
+                <section aria-label="Fruity Transfer license"><h3 class="fr-subheading">Fruity Transfer</h3><pre class="transfer-license fr-mono" id="about-app-license"></pre></section>
+                <section aria-label="FruityUI license"><h3 class="fr-subheading">FruityUI</h3><pre class="transfer-license fr-mono" id="about-ui-license"></pre></section>
+                <section aria-label="LocalSend Rust core license"><h3 class="fr-subheading">LocalSend Rust core</h3><pre class="transfer-license fr-mono" id="about-localsend-license"></pre></section>
+              </div>
+            </div>
+          </details>
+        </div>
+        <form class="fr-dialog__actions" method="dialog"><button class="fr-button fr-button--primary" type="submit" autofocus>Done</button></form>
+      </dialog>
+
+      <dialog class="fr-dialog fr-dialog--scroll-body" id="settings-dialog" aria-labelledby="settings-heading">
+        <header class="fr-dialog__header"><h2 class="fr-subheading" id="settings-heading">Connection options</h2></header>
+        <div class="fr-dialog__body fr-glass-scrollbar transfer-options">
+          <p>Fruity Transfer goes online when it opens. Closing the app stops discovery and any active transfers.</p>
+          <section class="fr-panel fr-panel--glass" aria-labelledby="sending-options">
+            <h3 class="fr-subheading transfer-option-heading" id="sending-options">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></svg>
+              Sending
+            </h3>
+            <div class="fr-field">
+              <label class="fr-choice">
+                <input id="verify-before-send" type="checkbox" form="options-form" aria-describedby="verify-before-send-help" />
+                <span>Confirm recipient fingerprint every time</span>
+              </label>
+              <p class="fr-help" id="verify-before-send-help">New fingerprints and changed device names require confirmation. Enable this to check again even for devices you’ve verified before.</p>
+            </div>
+          </section>
+          <section class="fr-panel fr-panel--glass" aria-labelledby="receiving-options">
+            <h3 class="fr-subheading transfer-option-heading" id="receiving-options">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+              Receiving
+            </h3>
+            <div class="fr-field">
+              <label class="fr-label" for="receive-pin">Incoming PIN (optional)</label>
+              <div class="fr-password-field" data-fr-password>
+                <input class="fr-input" id="receive-pin" type="password" maxlength="64" autocomplete="off" form="options-form" aria-describedby="receive-pin-help" />
+                <button class="fr-button fr-button--compact fr-button--glass" type="button" aria-controls="receive-pin" data-fr-password-toggle data-fr-show-label="Show PIN" data-fr-hide-label="Hide PIN">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path data-fr-password-when-visible d="m4 4 16 16"/></svg>
+                  <span data-fr-password-label>Show PIN</span>
+                </button>
+              </div>
+              <p class="fr-help" id="receive-pin-help">Senders must enter this PIN before you see their offer. Leave it blank to skip the PIN. After saving a change, reopen the app to apply it.</p>
+            </div>
+          </section>
+          <p class="fr-field-error" id="options-error" role="alert" hidden></p>
+          <section class="fr-panel fr-panel--glass" id="local-identity" aria-labelledby="identity-options" hidden>
+            <h3 class="fr-subheading transfer-option-heading" id="identity-options">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+              This device
+            </h3>
+            <div class="fr-value fr-value--compact fr-value--glass">
+              <div class="fr-value__label">Your certificate fingerprint</div>
+              <code class="fr-value__text" id="local-fingerprint"></code>
+              <button type="button" class="fr-button fr-button--compact fr-value__copy" id="copy-fingerprint">Copy</button>
+            </div>
+            <p class="fr-help" id="identity-note" role="status"></p>
+          </section>
+        </div>
+        <form class="fr-dialog__actions" id="options-form">
+          <button class="fr-button" type="submit" formmethod="dialog">Cancel</button>
+          <button class="fr-button fr-button--primary" type="submit">Save</button>
+        </form>
+      </dialog>
+
+      <dialog class="fr-dialog fr-glass-scrollbar" id="manual-dialog" aria-labelledby="manual-heading">
+        <form id="manual-form">
+          <header class="fr-dialog__header"><h2 class="fr-subheading" id="manual-heading">Connect by IP</h2></header>
+          <div class="fr-dialog__body">
+            <div class="fr-field">
+              <label class="fr-label" for="manual-address">Local IPv4 address</label>
+              <input class="fr-input" id="manual-address" required inputmode="decimal" maxlength="15" placeholder="192.168.1.20" />
+            </div>
+            <div class="fr-field">
+              <label class="fr-label" for="manual-port">Port</label>
+              <input class="fr-input" id="manual-port" type="number" min="1" max="65535" value="53317" required />
+            </div>
+            <p class="fr-field-error" id="manual-error" role="alert" hidden></p>
+          </div>
+          <div class="fr-dialog__actions">
+            <button type="submit" formmethod="dialog" class="fr-button" formnovalidate>Close</button>
+            <button type="submit" class="fr-button fr-button--primary" id="manual-connect">Connect</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="fr-dialog fr-glass-scrollbar" id="send-dialog" aria-labelledby="send-dialog-heading">
+        <form id="send-form">
+          <header class="fr-dialog__header"><h2 class="fr-subheading" id="send-dialog-heading">Send files</h2></header>
+          <div class="fr-dialog__body">
+            <p id="send-destination"></p>
+            <div class="fr-value fr-value--compact fr-value--glass" id="peer-fingerprint-field">
+              <div class="fr-value__label">Recipient certificate fingerprint</div>
+              <code class="fr-value__text" id="peer-fingerprint"></code>
+            </div>
+            <label class="fr-choice" id="verify-peer-field"><input type="checkbox" id="verify-peer" /> <span>I compared this fingerprint with the recipient through a trusted channel.</span></label>
+            <div class="fr-field">
+              <label class="fr-label" id="send-pin-label" for="send-pin">Recipient PIN (if required)</label>
+              <input class="fr-input" id="send-pin" type="password" maxlength="64" autocomplete="off" />
+            </div>
+          </div>
+          <div class="fr-dialog__actions">
+            <button type="submit" formmethod="dialog" class="fr-button" formnovalidate>Close</button>
+            <button type="submit" class="fr-button fr-button--primary">Send files</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="fr-dialog fr-dialog--help fr-dialog--scroll-body" id="offer-dialog" aria-labelledby="offer-heading">
+        <header class="fr-dialog__header fr-about-header">
+          <img src="/showcase/assets/fruity-file.svg" alt="" width="60" height="60" />
+          <div class="transfer-offer-heading">
+            <h2 class="fr-subheading" id="offer-heading">Incoming files</h2>
+            <p class="fr-help" id="offer-sender"></p>
+          </div>
+        </header>
+        <div class="fr-dialog__body fr-glass-scrollbar" tabindex="0" role="region" aria-label="Incoming files and sender details">
+          <p class="fr-help">Accepted files are saved in Downloads.</p>
+          <fieldset class="fr-fieldset">
+            <legend class="fr-legend">Files to accept</legend>
+            <div class="transfer-stack" id="offer-files"></div>
+          </fieldset>
+          <details class="fr-disclosure fr-disclosure--glass" id="offer-identity">
+            <summary>Sender certificate fingerprint</summary>
+            <div class="fr-disclosure__body"><code class="fr-mono" id="offer-fingerprint"></code></div>
+          </details>
+          <p class="fr-status fr-status--warning" id="offer-unverified" hidden>Confirm the request with the sender before accepting. This sender did not present a client certificate.</p>
+          <p class="fr-field-error" id="offer-error" role="alert" hidden></p>
+        </div>
+        <div class="fr-dialog__actions">
+          <button class="fr-button" id="offer-decline" type="button">Decline</button>
+          <button class="fr-button fr-button--primary" id="offer-accept" type="button">Accept selected</button>
+        </div>
+      </dialog>
+
+      <template id="offered-file-row">
+        <label class="fr-choice fr-list-row">
+          <input type="checkbox" checked />
+          <img src="/showcase/assets/fruity-file.svg" alt="" width="24" height="24" />
+          <span class="fr-list-row__content">
+            <bdi class="fr-label" data-file-name></bdi>
+            <span class="fr-help" data-file-size></span>
+          </span>
+        </label>
+      </template>
+
+      <template id="received-file-row">
+        <li>
+          <img src="/showcase/assets/fruity-file.svg" alt="" width="20" height="20" />
+          <bdi></bdi>
+        </li>
+      </template>
+
+      <template id="peer-row">
+        <li>
+          <button class="fr-list-row fr-list-row--selectable fr-list-row--aero" type="button" aria-pressed="false">
+            <span class="fr-list-row__content">
+              <bdi class="fr-label" data-peer-name></bdi>
+              <span class="fr-help fr-mono" data-peer-address></span>
+            </span>
+            <span class="fr-badge" data-peer-trust></span>
+          </button>
+        </li>
+      </template>
+      <template id="attached-file-row">
+        <li class="fr-list-row">
+          <img src="/showcase/assets/fruity-file.svg" alt="" width="24" height="24" />
+          <div class="fr-list-row__content">
+            <p class="fr-label"><bdi data-file-name></bdi></p>
+            <p class="fr-help" data-file-size></p>
+          </div>
+          <button class="fr-button fr-button--compact fr-button--glass" type="button">Remove</button>
+        </li>
+      </template>
+    </main>
+    </div>
+  </body>
+</html>
